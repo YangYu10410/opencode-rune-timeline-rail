@@ -19,6 +19,7 @@ module.exports = plugin.defineWindow((ctx) => {
     const changed = ctx.CreateSignal();
     const state = {
         hovered: false,
+        openSeq: 0,
         scrollTarget: -1,
         scrollUserId: null,
         scrollLength: 0,
@@ -58,11 +59,14 @@ module.exports = plugin.defineWindow((ctx) => {
         });
     }
 
-    Sessions.RoutedChanged.Connect((session) => {
+    Sessions.RoutedChanged.Connect(() => {
         state.hovered = false;
         state.scrollTarget = -1;
         state.scrollUserId = null;
-        if (session) ensureHistory(session.id, session.serverId);
+        // 信号 payload 是精简会话，没有 serverId；用 Routed() 取完整会话，
+        // 否则缓存 key 会写成 "\n<sid>"，而 rail 用 "<server>\n<sid>" 读不到。
+        const routed = Sessions.Routed();
+        if (routed) ensureHistory(routed.id, routed.serverId);
         changed.Fire();
     });
     Timeline.Changed.Connect(() => changed.Fire());

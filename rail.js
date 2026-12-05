@@ -18,6 +18,7 @@ const history = require("./history");
  *   },
  *   state: {
  *     hovered: boolean,
+ *     openSeq: number,
  *     scrollTarget: number,
  *     scrollUserId: string | null,
  *     scrollLength: number,
@@ -110,6 +111,18 @@ const TICK_ROW = Object.freeze({
     cursor: "pointer",
 });
 const TICK = Object.freeze({ h: 2, radius: 1 });
+// scrollToIndex 只把目标行滚进视野；多滚几行，让高亮行尽量落在列表中间。
+// 4 行在常见行高下约半屏，窗口很矮时也不会把高亮行顶出视野。
+const CENTER_ROWS = 4;
+
+/**
+ * @param {number} index
+ * @param {number} count
+ */
+function centerTarget(index, count) {
+    if (index < 0 || count <= 0) return -1;
+    return Math.min(index + CENTER_ROWS, count - 1);
+}
 
 /**
  * @param {UserMessage} user
@@ -140,8 +153,9 @@ function buildCard(env, sid, users, activeId, activeIndex, loading, complete) {
         loading ? ui.loader({ size: 12 }) : null,
     ]);
 
+    // 宿主按列表 key 去重 scrollToIndex；每次展开换 key，重开时才会重新滚到当前消息。
     const list = ui.virtualList({
-        key: "timeline-rail-list",
+        key: `timeline-rail-list-${env.state.openSeq}`,
         w: "full",
         grow: 1,
         minH: 0,
@@ -213,7 +227,7 @@ function build(env, sid, server) {
     const activeId = active ? active.id : null;
     const activeIndex = active ? users.indexOf(active) : -1;
     // 卡片打开后全量历史才返回时，会在前面插入更旧的消息，原来打开时的下标会偏移。
-    // 把同一条消息保持在视野里；当前消息本身变化时不强行移动卡片。
+    // 把同一条消息保持在中间附近；当前消息本身变化时不强行移动卡片。
     if (state.hovered && state.scrollUserId && users.length !== state.scrollLength) {
         let index = -1;
         for (let i = 0; i < users.length; i++) {
@@ -222,7 +236,7 @@ function build(env, sid, server) {
                 break;
             }
         }
-        state.scrollTarget = index >= 0 ? index : activeIndex;
+        state.scrollTarget = centerTarget(index >= 0 ? index : activeIndex, users.length);
         state.scrollLength = users.length;
     }
     const ticks = history.sampleTicks(users, activeId, history.MAX_TICKS);
@@ -267,7 +281,8 @@ function build(env, sid, server) {
                 const entered = event.entered === true;
                 if (entered === state.hovered) return;
                 state.hovered = entered;
-                state.scrollTarget = entered ? activeIndex : -1;
+                if (entered) state.openSeq += 1;
+                state.scrollTarget = entered ? centerTarget(activeIndex, users.length) : -1;
                 state.scrollUserId = entered ? activeId : null;
                 state.scrollLength = entered ? users.length : 0;
                 env.changed.Fire();
