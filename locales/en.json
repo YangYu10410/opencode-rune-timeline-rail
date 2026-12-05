@@ -1,0 +1,9 @@
+{
+  "command.toggle": "Timeline rail: Show or hide",
+  "command.toggle.description": "Show a rail of your messages on the right edge; click one to jump to it",
+  "card.count.one": "{{count}} message",
+  "card.count.other": "{{count}} messages",
+  "card.noText": "(no text)",
+  "card.truncated": "Showing the latest {{count}} messages",
+  "rail.label": "Message timeline"
+}
