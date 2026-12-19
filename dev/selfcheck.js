@@ -31,6 +31,11 @@ assert.equal(history.pickActiveUser(users, "msg_06").id, "msg_05");
 assert.equal(history.pickActiveUser(users, "msg_00").id, "msg_01");
 assert.equal(history.pickActiveUser(users, null).id, "msg_05");
 
+// 摘要单行化：消息里的换行/连续空白折叠成空格，避免把单行高度撑成两行。
+assert.equal(history.oneLine("第一行\n第二行"), "第一行 第二行");
+assert.equal(history.oneLine("  a\t b \n"), "a b");
+assert.equal(history.oneLine("   "), "");
+
 // 刻度：抽稀后保持排序，并强制保留当前消息。
 const many = [];
 for (let i = 0; i < 100; i++) many.push(user("msg_" + String(i).padStart(3, "0")));
@@ -46,8 +51,9 @@ assert.equal(forced.length, 11);
 assert.ok(forced.some((m) => m.id === "msg_056"));
 assert.deepEqual(forced.map((m) => m.id), forced.map((m) => m.id).slice().sort());
 
-assert.equal(history.tickGap(10), 6);
-assert.equal(history.tickGap(30), 6);
+// 0.2.0 轻盈版：常见会话刻度更疏朗，长会话仍压回 330pt 以内避免顶出短窗口。
+assert.equal(history.tickGap(10), 8);
+assert.equal(history.tickGap(30), 8);
 assert.equal(history.tickGap(41), 4);
 
 // 拉取：旧页按 cursor 取，只统计用户消息，结果按 id 排序。

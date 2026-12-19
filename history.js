@@ -135,7 +135,13 @@ function sampleTicks(users, activeId, max) {
     return shown;
 }
 
+// 摘要单行化：把消息里的换行和连续空白折叠成一个空格。
+function oneLine(text) {
+    return String(text || "").replace(/\s+/g, " ").trim();
+}
+
 function tickGap(count) {
+    if (count <= 32) return 8;
     if (count <= 40) return 6;
     return 4;
 }
@@ -155,5 +161,6 @@ module.exports = {
     pickActiveUser,
     sampleTicks,
     tickGap,
+    oneLine,
     cacheKey,
 };

@@ -1,7 +1,7 @@
 #:schema dev/plugin.schema.json
 id = "timeline-rail"
 name = "时间线道轨"
-version = "0.1.0"
+version = "0.2.0"
 contract = "1.15"
 description = "OpenCode Rune 右侧用户消息时间线道轨"
 entry = "init.js"
