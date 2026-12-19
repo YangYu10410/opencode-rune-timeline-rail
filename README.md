@@ -16,17 +16,24 @@
 
 ## 安装
 
+仓库根目录就是插件文件夹，放到任一自动发现的插件目录即可（二选一）：
+
+- 全局配置目录（所有通道通用，推荐）：`~/.config/opencode/plugins/timeline-rail`，Windows 为 `$env:USERPROFILE\.config\opencode\plugins\timeline-rail`
+- 共享插件目录：`$env:APPDATA\rune-opencode\plugins\timeline-rail`
+
 ```powershell
-$plugins = "$env:APPDATA\rune-opencode\plugins"
+$plugins = "$env:USERPROFILE\.config\opencode\plugins"
 New-Item -ItemType Directory -Force -Path $plugins | Out-Null
 git clone https://github.com/YangYu10410/opencode-rune-timeline-rail.git "$plugins\timeline-rail"
 ```
 
-启动 Rune，首次会弹“是否启用插件”，同意后生效。更新：
+启动 Rune，首次会弹“是否启用插件”，同意后生效；也可以在「设置 › 扩展 › 插件」里点 Reload。更新（按实际安装目录调整）：
 
 ```powershell
-git -C "$env:APPDATA\rune-opencode\plugins\timeline-rail" pull --ff-only
+git -C "$env:USERPROFILE\.config\opencode\plugins\timeline-rail" pull --ff-only
 ```
+
+如果装在共享目录，把 `$env:USERPROFILE\.config\opencode\plugins` 换成 `$env:APPDATA\rune-opencode\plugins`。
 
 开发时不用反复复制，直接指向本仓库：
 
