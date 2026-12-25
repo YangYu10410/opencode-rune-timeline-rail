@@ -13,6 +13,7 @@ module.exports = plugin.defineWindow((ctx) => {
     const I18n = ctx.GetService("I18n");
     const App = ctx.GetService("App");
     const Layout = ctx.GetService("Layout");
+    const Composer = ctx.GetService("Composer");
     const Console = ctx.GetService("Console");
 
     const visible = Store.Value("visible", true);
@@ -87,7 +88,7 @@ module.exports = plugin.defineWindow((ctx) => {
             rail.render({
                 view,
                 props,
-                services: { Timeline, Sessions, Layout, I18n },
+                services: { Timeline, Sessions, Layout, Composer, I18n },
                 state,
                 changed,
                 visible,

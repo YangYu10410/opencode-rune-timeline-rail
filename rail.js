@@ -15,6 +15,7 @@ const history = require("./history");
  *     Timeline: TimelineService,
  *     Sessions: SessionsService,
  *     Layout: LayoutService,
+ *     Composer: ComposerService,
  *     I18n: I18nService,
  *   },
  *   state: {
@@ -290,14 +291,24 @@ function render(env) {
     const sid = props.sessionId;
     const narrow = env.services.Layout.Narrow();
     const shown = env.visible.Get();
+    // Delivery() 只在当前页有可编辑 composer 时返回非空；设置页和子代理页都为空，借它判断该不该画道轨。
+    // shortcut: 依赖宿主 composer_editable 的语义，宿主改了 Composer.Delivery 后需要复查这里。
+    const delivery = env.services.Composer.Delivery();
     const session = sid ? env.services.Sessions.Get(sid, props.server) : null;
     const server = session ? session.serverId : props.server;
+    if (!sid || narrow || !shown || !delivery) {
+        env.state.hovered = false;
+        env.state.scrollTarget = -1;
+        env.state.scrollUserId = null;
+        env.state.scrollLength = 0;
+    }
     const version = [
         env.changed.Version(),
         sid || "",
         server || "",
         env.visible.Version(),
         narrow ? 1 : 0,
+        delivery ? 1 : 0,
         env.services.I18n.Locale().id,
         env.view.reducedMotion ? 1 : 0,
         env.state.hovered ? 1 : 0,
@@ -306,7 +317,7 @@ function render(env) {
     ].join(":");
 
     return env.view.Memo("timeline-rail", version, () => {
-        if (!sid || narrow || !shown) return null;
+        if (!sid || narrow || !shown || !delivery) return null;
         return build(env, sid, server);
     });
 }
